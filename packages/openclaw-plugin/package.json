@@ -1,0 +1,22 @@
+{
+  "name": "@clawheart/openclaw-plugin",
+  "version": "0.1.0",
+  "description": "OpenClaw plugin for ClawHeart Security Shield — dual-layer defense",
+  "type": "module",
+  "main": "./index.ts",
+  "dependencies": {
+    "@clawheart/prompt-guard": "workspace:*"
+  },
+  "openclaw": {
+    "extensions": ["./index.ts"],
+    "install": {
+      "localPath": "packages/openclaw-plugin",
+      "defaultChoice": "local"
+    }
+  },
+  "clawheart": {
+    "name": "@clawheart/openclaw-plugin",
+    "description": "OpenClaw plugin — dual-layer LLM security defense",
+    "kind": "plugin"
+  }
+}

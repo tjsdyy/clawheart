@@ -1,0 +1,31 @@
+{
+  "name": "clawheart-v2",
+  "private": true,
+  "version": "0.1.0",
+  "description": "OpenClaw Security Shield — monorepo",
+  "type": "module",
+  "bin": {
+    "clawheart": "./cli/dist/index.js"
+  },
+  "scripts": {
+    "build": "pnpm -r build && tsc -p cli/tsconfig.json",
+    "build:cli": "tsc -p cli/tsconfig.json",
+    "dev": "pnpm --filter @clawheart/dashboard dev",
+    "check": "pnpm -r check",
+    "gateway": "pnpm --filter @clawheart/gateway start",
+    "clean": "pnpm -r exec rm -rf dist .next && rm -rf cli/dist",
+    "clawheart": "node cli/dist/index.js"
+  },
+  "dependencies": {
+    "@clawheart/prompt-guard": "workspace:*",
+    "@clawheart/scanner": "workspace:*",
+    "@clawheart/security": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

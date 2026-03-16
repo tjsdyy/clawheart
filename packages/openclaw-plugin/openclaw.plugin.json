@@ -1,0 +1,26 @@
+{
+  "id": "clawheart",
+  "name": "ClawHeart Security Shield",
+  "description": "Dual-layer LLM security defense",
+  "version": "0.1.0",
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "dashboardUrl": {
+        "type": "string",
+        "description": "Dashboard URL for reporting"
+      },
+      "blockThreshold": {
+        "type": "string",
+        "enum": ["low", "medium", "high", "critical"],
+        "default": "high"
+      },
+      "flagThreshold": {
+        "type": "string",
+        "enum": ["low", "medium", "high", "critical"],
+        "default": "medium"
+      }
+    }
+  },
+  "skills": ["../../clawheart"]
+}

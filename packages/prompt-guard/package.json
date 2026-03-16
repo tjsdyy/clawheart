@@ -1,0 +1,33 @@
+{
+  "name": "@clawheart/prompt-guard",
+  "version": "0.1.0",
+  "description": "Real-time prompt injection detection hook for OpenClaw Security Shield",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "clawheart": {
+    "name": "@clawheart/prompt-guard",
+    "description": "Real-time prompt injection detection",
+    "kind": "library"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
