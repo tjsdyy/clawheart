@@ -4,10 +4,126 @@ AI/LLM 安全防护框架，为 OpenClaw 及兼容 Anthropic Claude / OpenAI API
 
 ## 架构概览
 
-ClawHeart 采用**双层防御架构**：
+ClawHeart 采用**双层防御架构**，在网络层和进程层同时拦截，实现纵深防御：
 
 - **Layer 1 — Gateway（网络层）**：HTTP 反向代理拦截所有 LLM 流量，无法被技能/插件绕过
 - **Layer 2 — Hook（进程层）**：通过 OpenClaw 插件的 `llm_input` / `llm_output` 钩子在进程内进行检测
+
+### 系统架构图
+
+```mermaid
+graph TB
+    subgraph 用户层
+        USER[用户 / AI 应用]
+        OPENCLAW[OpenClaw 平台]
+    end
+
+    subgraph ClawHeart 安全防护
+        subgraph "Layer 1 — Gateway（网络层）"
+            GW_IN[协议适配器<br/>Anthropic / OpenAI]
+            PG1[Prompt Guard<br/>20 规则 × 6 攻击类别]
+            PROXY[转发代理]
+            RS[响应扫描器]
+            COST[成本计量器]
+        end
+
+        subgraph "Layer 2 — Hook（进程层）"
+            HOOK_IN[llm_input 钩子]
+            PG2[Prompt Guard]
+            HOOK_OUT[llm_output 钩子]
+        end
+
+        subgraph 安全分析引擎
+            SCANNER[Scanner<br/>50+ 威胁模式]
+            SECURITY[Security<br/>SHA-256 基线 & 评分]
+        end
+
+        subgraph 可视化
+            DASHBOARD[Dashboard<br/>Next.js 仪表盘]
+            DB[(SQLite)]
+        end
+    end
+
+    subgraph 外部 LLM API
+        ANTHROPIC[Anthropic API]
+        OPENAI[OpenAI API]
+    end
+
+    USER -->|请求| GW_IN
+    GW_IN --> PG1
+    PG1 -->|ALLOWED| PROXY
+    PG1 -->|BLOCKED| GW_IN
+    PROXY --> ANTHROPIC
+    PROXY --> OPENAI
+    ANTHROPIC --> RS
+    OPENAI --> RS
+    RS --> COST
+    COST -->|响应| USER
+
+    OPENCLAW --> HOOK_IN
+    HOOK_IN --> PG2
+    PG2 --> OPENCLAW
+    OPENCLAW --> HOOK_OUT
+    HOOK_OUT --> OPENCLAW
+
+    GW_IN -.->|事件上报| DB
+    PG1 -.->|事件上报| DB
+    RS -.->|事件上报| DB
+    COST -.->|事件上报| DB
+    DB --> DASHBOARD
+```
+
+### 部署架构图
+
+```mermaid
+graph LR
+    subgraph 本地环境
+        subgraph "ClawHeart 服务"
+            CLI["clawheart CLI"]
+            GW["Gateway<br/>:18791"]
+            DASH["Dashboard<br/>:3000"]
+            SQLITE[("SQLite<br/>本地存储")]
+        end
+
+        subgraph "OpenClaw 运行时"
+            OC["OpenClaw"]
+            PLUGIN["clawheart<br/>openclaw-plugin"]
+        end
+
+        CLI -->|管理| GW
+        CLI -->|管理| DASH
+        GW -.->|写入事件| SQLITE
+        DASH -->|读取| SQLITE
+        OC <-->|钩子| PLUGIN
+    end
+
+    subgraph 云端 API
+        ANT["Anthropic API<br/>api.anthropic.com"]
+        OAI["OpenAI API<br/>api.openai.com"]
+    end
+
+    OC -->|"baseUrl → localhost:18791"| GW
+    GW -->|"/anthropic/*"| ANT
+    GW -->|"/openai/*"| OAI
+
+    style GW fill:#e8f5e9,stroke:#4caf50,stroke-width:2px
+    style DASH fill:#e3f2fd,stroke:#2196f3,stroke-width:2px
+    style PLUGIN fill:#fff3e0,stroke:#ff9800,stroke-width:2px
+```
+
+## Dashboard 截图
+
+### 安全总览
+
+![Dashboard Overview](docs/images/dashboard-overview.png)
+
+安全仪表盘总览页面，展示安全评分、威胁发现数、月度成本、已拦截 Prompt 数等关键指标，以及安全评分环形图和近期告警。
+
+### 攻击中心
+
+![Attack Center](docs/images/dashboard-attack-center.png)
+
+攻击中心页面，提供实时攻击监控与分析：按严重程度（Critical / High / Medium / Low）分级统计，攻击时间线趋势图，以及攻击类型分布（后门、数据泄露、代码执行、混淆、挖矿、系统篡改等）。
 
 ## 项目结构
 
